@@ -1,27 +1,8 @@
 import 'package:flutter/material.dart';
+import '../on_boarding/full_connection.dart'; // فيه StreamController
 
-class CarsCard extends StatefulWidget {
-  const CarsCard({super.key, required this.recievedMessage});
-
-  final String recievedMessage;
-
-  @override
-  State<CarsCard> createState() => _CarsCardState();
-}
-
-class _CarsCardState extends State<CarsCard> {
-  int carsNumber = 0;
-
-  @override
-  void didUpdateWidget(CarsCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    // لو الرسالة الجديدة رقم، حدّثها
-    final parsedNumber = int.tryParse(widget.recievedMessage);
-    if (parsedNumber != null) {
-      carsNumber = parsedNumber;
-    }
-  }
+class CarsCard extends StatelessWidget {
+  const CarsCard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +19,8 @@ class _CarsCardState extends State<CarsCard> {
             child: Image.asset('assets/images/car_garage.jpg'),
           ),
           const SizedBox(height: 15),
+
+          // هنا نستخدم StreamBuilder
           Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
@@ -47,7 +30,23 @@ class _CarsCardState extends State<CarsCard> {
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
-                Text('$carsNumber Cars'),
+
+                // StreamBuilder عشان يسمع أي داتا جاية من البلوتوث
+                StreamBuilder<String>(
+                  stream: BluetoothConnectionScreenState.onDataReceived,
+                  initialData: "0", // القيمة الافتراضية قبل ما ييجي أي داتا
+                  builder: (context, snapshot) {
+                    final data = snapshot.data ?? "0";
+
+                    // حاول تحوله لرقم
+                    final parsedNumber = int.tryParse(data.trim());
+
+                    return Text(
+                      "${parsedNumber ?? 0} Cars",
+                      style: const TextStyle(fontSize: 16),
+                    );
+                  },
+                ),
               ],
             ),
           ),

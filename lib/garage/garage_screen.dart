@@ -23,7 +23,7 @@ class GarageScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CarsCard(recievedMessage: recievedMessage),
+            CarsCard(),
             SizedBox(height: 30),
             GarageCard(sendData: sendData),
           ],

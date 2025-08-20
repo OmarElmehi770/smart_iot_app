@@ -181,7 +181,7 @@ class _HomeState extends State<Home> {
                       onTap: () {
                         setState(() {
                           securityAlarm = !securityAlarm;
-                          BluetoothConnectionScreenState.sendData("STOP_ALERT");
+                          BluetoothConnectionScreenState.sendData("S");
 
                         });
                       },

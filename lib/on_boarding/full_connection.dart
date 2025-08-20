@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
@@ -19,7 +20,7 @@ class BluetoothConnectionScreenState extends State<BluetoothConnectionScreen>
     with SingleTickerProviderStateMixin {
 
   BluetoothConnection? connection;
-  bool isConnected = true;
+  bool isConnected = false;
   BluetoothDevice? selectedDevice;
 
   List<BluetoothDevice> bondedDevices = [];
@@ -96,10 +97,11 @@ class BluetoothConnectionScreenState extends State<BluetoothConnectionScreen>
     try {
       connection = await BluetoothConnection.toAddress(device.address);
       BluetoothConnectionScreenState.setConnection(connection!);
-      connection = await BluetoothConnection.toAddress(device.address);
       print('Connected to the device');
 
+
       setState(() {
+
         selectedDevice = device;
         isConnected = true;
       });
@@ -107,20 +109,23 @@ class BluetoothConnectionScreenState extends State<BluetoothConnectionScreen>
       // ابدأ الاستماع للبيانات القادمة من البلوتوث
       connection!.input!
           .listen((Uint8List data) {
-            String receivedData = String.fromCharCodes(data);
-            print('Data incoming: $receivedData');
+        String receivedData = String.fromCharCodes(data);
+        print('📥 Data incoming: $receivedData');
 
-            // لو حابب تحفظها في واجهة المستخدم
-            setState(() {
-              receivedMessage = receivedData;
-            });
-          })
+        // ابعته للـ stream
+        dataStreamController.add(receivedData);
+
+        setState(() {
+          receivedMessage = receivedData;
+        });
+      })
           .onDone(() {
-            print('Disconnected by remote request');
-            setState(() {
-              isConnected = false;
-            });
-          });
+        print('Disconnected by remote request');
+        setState(() {
+          isConnected = false;
+        });
+      });
+
     } catch (e) {
       print("Error connecting: $e");
     }
@@ -133,17 +138,22 @@ class BluetoothConnectionScreenState extends State<BluetoothConnectionScreen>
   // }
   static BluetoothConnection? _connection;
 
+  static final StreamController<String> dataStreamController =
+  StreamController<String>.broadcast();
+
+  static Stream<String> get onDataReceived => dataStreamController.stream;
   static void setConnection(BluetoothConnection connection) {
     _connection = connection;
   }
 
-  static void sendData(String data) {
+  static Future<void> sendData(String data) async {
     if (_connection != null && _connection!.isConnected) {
       _connection!.output.add(Uint8List.fromList(data.codeUnits));
-      _connection!.output.allSent;
+      await _connection!.output.allSent; // استنى لحد ما يخلص إرسال
+      log("📤 Sent: $data");
     }
-    log("📤 Sent: $data");
   }
+
 
 
   @override
