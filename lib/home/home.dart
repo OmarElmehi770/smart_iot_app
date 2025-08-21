@@ -181,8 +181,7 @@ class _HomeState extends State<Home> {
                       onTap: () {
                         setState(() {
                           securityAlarm = !securityAlarm;
-                          BluetoothConnectionScreenState.sendData("S");
-
+                          BluetoothConnectionScreenState.sendData("STOP_ALARM\n");
                         });
                       },
                       child: Text("Stop",style: TextStyle(color: Colors.red,fontWeight: FontWeight.bold,fontSize: 18,),),
@@ -364,7 +363,7 @@ class _HomeState extends State<Home> {
                                       onTap: () {
                                         setState((){
                                           if (password == correctPassword ){
-                                            BluetoothConnectionScreenState.sendData(password);
+                                            BluetoothConnectionScreenState.sendData("$password\n");
                                             Navigator.pop(context);
                                             ScaffoldMessenger.of(context).showSnackBar(
                                               SnackBar(

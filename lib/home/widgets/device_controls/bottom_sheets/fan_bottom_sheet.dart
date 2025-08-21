@@ -39,6 +39,7 @@ class _FanBottomSheetState extends State<FanBottomSheet>
   late FanState _fanState;
   final DeviceStateManager _stateManager = DeviceStateManager();
   bool _isLoading = true;
+  bool autoFan = false ;
 
   // Animation controller for fan rotation
   late AnimationController _animationController;
@@ -81,13 +82,26 @@ class _FanBottomSheetState extends State<FanBottomSheet>
       _fanState.isOn = value;
       if (value) {
         _startFanAnimation();
+        BluetoothConnectionScreenState.sendData("FAN_ON\n");
       } else {
         _stopFanAnimation();
+        BluetoothConnectionScreenState.sendData("FAN_OFF\n");
       }
     });
 
     // Save state
     _stateManager.saveFanState(_fanState);
+  }
+  void auto_fan(bool val){
+    setState(() {
+      autoFan =! autoFan ;
+      if (autoFan==false){
+        _toggleFan(false);
+        BluetoothConnectionScreenState.sendData("AUTO_FAN_ON\n");
+      }else{
+        BluetoothConnectionScreenState.sendData("AUTO_FAN_OFF\n");
+      }
+    });
   }
 
   void _setFanSpeed(int speed) {
@@ -110,12 +124,10 @@ class _FanBottomSheetState extends State<FanBottomSheet>
   void _startFanAnimation() {
     _animationController.repeat();
     _updateFanAnimationSpeed();
-    BluetoothConnectionScreenState.sendData("AUTO_FAN_OFF");
   }
 
   void _stopFanAnimation() {
     _animationController.stop();
-    BluetoothConnectionScreenState.sendData("AUTO_FAN_ON");
   }
 
   void _updateFanAnimationSpeed() {
@@ -123,15 +135,15 @@ class _FanBottomSheetState extends State<FanBottomSheet>
     switch (_fanState.speedLevel) {
       case 1:
         _animationController.duration = const Duration(seconds: 3);
-        BluetoothConnectionScreenState.sendData("FAN:85");
+        BluetoothConnectionScreenState.sendData("FAN:85\n");
         break;
       case 2:
         _animationController.duration = const Duration(seconds: 2);
-        BluetoothConnectionScreenState.sendData("FAN:170");
+        BluetoothConnectionScreenState.sendData("FAN:170\n");
         break;
       case 3:
         _animationController.duration = const Duration(seconds: 1);
-        BluetoothConnectionScreenState.sendData("FAN:255");
+        BluetoothConnectionScreenState.sendData("FAN:255\n");
         break;
     }
 
@@ -284,10 +296,48 @@ class _FanBottomSheetState extends State<FanBottomSheet>
           children: [
             // Header with title and toggle
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Text(
-                  'Manual Control',
+                  'Fan ',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+                Spacer(),
+                Text(
+                  'Auto ',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+                DeviceToggleSwitch(
+                  value: autoFan,
+                  onChanged: auto_fan,
+                  activeColor: Colors.blue,
+                  width: 40,
+                  height: 40,
+                ),
+                Text(
+                  ' Manual',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 10),
+            autoFan?Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'off ',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -301,10 +351,17 @@ class _FanBottomSheetState extends State<FanBottomSheet>
                   width: 40,
                   height: 40,
                 ),
+                Text(
+                  ' on',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
               ],
-            ),
-
-            SizedBox(height: isSmallScreen ? 20 : 30),
+            ):SizedBox(height: 40,),
+            //SizedBox(height: isSmallScreen ? 10 : 20),
             // Fan Speed Options
             SizedBox(
               height: isSmallScreen ? 120 : 140,
@@ -335,9 +392,7 @@ class _FanBottomSheetState extends State<FanBottomSheet>
                 ),
               ),
             ),
-
             SizedBox(height: isSmallScreen ? 15 : 20),
-
             // Timer Section - Centered
             SizedBox(
               height: isSmallScreen ? 100 : 120,
@@ -383,9 +438,9 @@ class _FanBottomSheetState extends State<FanBottomSheet>
                               Icons.timer,
                               size: isSmallScreen ? 30 : 40,
                               color:
-                                  _fanState.isOn
-                                      ? Colors.grey[700]
-                                      : Colors.grey[400],
+                              _fanState.isOn
+                                  ? Colors.grey[700]
+                                  : Colors.grey[400],
                             ),
                           ),
                         ),
@@ -395,9 +450,12 @@ class _FanBottomSheetState extends State<FanBottomSheet>
                 ),
               ),
             ),
-
             // Add some bottom padding for small screens
             if (isSmallScreen) const SizedBox(height: 10),
+            autoFan?SizedBox():Container(
+              width: double.infinity,
+              height: 400,
+            )
           ],
         ),
       ),

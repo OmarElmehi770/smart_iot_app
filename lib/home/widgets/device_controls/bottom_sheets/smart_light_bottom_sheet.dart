@@ -38,6 +38,7 @@ class _SmartLightBottomSheetState extends State<SmartLightBottomSheet>
   late LightState _lightState;
   final DeviceStateManager _stateManager = DeviceStateManager();
   bool _isLoading = true;
+  int ledCounter = 1;
 
   // Animation controller for toggle effect
   late AnimationController _animationController;
@@ -86,10 +87,10 @@ class _SmartLightBottomSheetState extends State<SmartLightBottomSheet>
       _lightState.isOn = value;
       if (value) {
         _animationController.forward();
-        BluetoothConnectionScreenState.sendData("LIGHT_ON");
+        BluetoothConnectionScreenState.sendData("LIGHT_ON\n");
       } else {
         _animationController.reverse();
-      BluetoothConnectionScreenState.sendData("LIGHT_OFF");
+        BluetoothConnectionScreenState.sendData("LIGHT_OFF\n");
       }
     });
 
@@ -101,7 +102,7 @@ class _SmartLightBottomSheetState extends State<SmartLightBottomSheet>
     setState(() {
       _lightState.brightness = value;
     });
-    BluetoothConnectionScreenState.sendData("brightness:${value.toInt()}");
+    BluetoothConnectionScreenState.sendData("Brightness:${value.toInt()}\n");
     // Save state
     _stateManager.saveLightState(_lightState);
   }
@@ -163,21 +164,47 @@ class _SmartLightBottomSheetState extends State<SmartLightBottomSheet>
                               ? [
                                 BoxShadow(
                                   color: Colors.blue.withAlpha(
-                                    (76 + (normalizedBrightness * 127))
-                                        .toInt(),
+                                    (76 + (normalizedBrightness * 127)).toInt(),
                                   ),
-                                  blurRadius:
-                                      20 + (normalizedBrightness * 30),
-                                  spreadRadius:
-                                      5 + (normalizedBrightness * 10),
+                                  blurRadius: 20 + (normalizedBrightness * 30),
+                                  spreadRadius: 5 + (normalizedBrightness * 10),
                                 ),
                               ]
                               : null,
                     ),
-                    child: Icon(
-                      Icons.lightbulb,
-                      size: isSmallScreen ? 35 : 50,
-                      color: _lightState.isOn ? Colors.white : Colors.grey[400],
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Icon(
+                          Icons.lightbulb,
+                          size: isSmallScreen ? 35 : 50,
+                          color:
+                              _lightState.isOn
+                                  ? Colors.white
+                                  : Colors.grey[400],
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            if (ledCounter>2){
+                              ledCounter=0 ;
+                            }
+                            setState(() {
+                              ledCounter++;
+                            });
+                            if (ledCounter==1){
+                              BluetoothConnectionScreenState.sendData('LED_NUMBERS:1\n');
+                            }else if (ledCounter==2){
+                              BluetoothConnectionScreenState.sendData('LED_NUMBERS:2\n');
+                            }else if (ledCounter==3){
+                              BluetoothConnectionScreenState.sendData('LED_NUMBERS:3\n');
+                            }
+                          },
+                          child: Text(
+                            "$ledCounter",
+                            style: TextStyle(color: Colors.black,fontSize: 20,),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 },

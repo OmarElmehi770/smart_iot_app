@@ -41,14 +41,14 @@ class _GardenScreenState extends State<GardenScreen> {
                 CardItemImageWidget(
                   image: AppImages.imageHomeScreen,
                   title: "Soil Data",
-                  number: "42%",
+                  number: "1",
                   subtitle: "Soil Moisture",
                 ),
                 SizedBox(height: 30),
                 CardItemImageWidget(
                   image: AppImages.imageHomeScreen1,
                   title: "Temperature",
-                  number: "27°C",
+                  number: "2",
                   subtitle: "Room Temperature",
                 ),
                 SizedBox(height: 60),

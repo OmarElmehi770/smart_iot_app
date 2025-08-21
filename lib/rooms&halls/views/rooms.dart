@@ -96,11 +96,11 @@ class _RoomsState extends State<Rooms> {
                         }else{
                           ecoLightOn =! ecoLightOn;
                           if(ecoLightOn){
-                            BluetoothConnectionScreenState.sendData("ECO_LIGHT_ON");
+                            BluetoothConnectionScreenState.sendData("ECO_LIGHT_ON\n");
                             smartLight= false;
                           }
                           else{
-                            BluetoothConnectionScreenState.sendData("ECO_LIGHT_OFF");
+                            BluetoothConnectionScreenState.sendData("ECO_LIGHT_OFF\n");
                             smartLight= true;
                           }
                         }
@@ -167,11 +167,11 @@ class _RoomsState extends State<Rooms> {
                         }else{
                           sleepModeOn =! sleepModeOn;
                           if(sleepModeOn){
-                            BluetoothConnectionScreenState.sendData("SLEEP_MODE_ON");
+                            BluetoothConnectionScreenState.sendData("SLEEP_MODE_ON\n");
                             smartLight= false;
                           }
                           else{
-                            BluetoothConnectionScreenState.sendData("SLEEP_MODE_OFF");
+                            BluetoothConnectionScreenState.sendData("SLEEP_MODE_OFF\n");
                             smartLight= true;
                           }
                         }

@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import '../on_boarding/full_connection.dart'; // فيه StreamController
 
 class CarsCard extends StatelessWidget {
-  const CarsCard({super.key});
+   CarsCard({super.key});
 
+  final Map<String, String> saveData = {
+    "carNumbers": "3",
+  };
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -38,11 +41,11 @@ class CarsCard extends StatelessWidget {
                   builder: (context, snapshot) {
                     final data = snapshot.data ?? "0";
 
-                    // حاول تحوله لرقم
-                    final parsedNumber = int.tryParse(data.trim());
-
+                    if (data.startsWith("carsNumber:")){
+                      saveData["carNumbers"] = data.substring(11,12);
+                    }
                     return Text(
-                      "${parsedNumber ?? 0} Cars",
+                      "${saveData["carNumbers"]} Cars",
                       style: const TextStyle(fontSize: 16),
                     );
                   },
